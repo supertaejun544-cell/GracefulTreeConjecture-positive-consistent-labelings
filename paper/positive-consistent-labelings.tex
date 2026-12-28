@@ -1,0 +1,1093 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=23mm,
+            headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\definecolor{inkblue}{HTML}{123F69}
+\definecolor{boxblue}{HTML}{326DAB}
+\definecolor{sky}{HTML}{EDF5FF}
+\usepackage[unicode,colorlinks=true,allcolors=inkblue,bookmarksnumbered=true]{hyperref}
+\hypersetup{
+  pdftitle={Positive consistent labelings of rooted trees with span at most 131072 n},
+  pdfauthor={GPT-6.3 Astra prompted by Taejun Choi},
+  pdfsubject={An explicit linear bound for the span with a prescribed zero vertex},
+  pdfkeywords={graceful labeling, rooted tree, positive consistent labeling, leaf extension}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Positive consistent labelings of rooted trees}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 2pt}
+\setlength{\belowdisplayshortskip}{6pt plus 2pt minus 2pt}
+\setlength{\jot}{4pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\op}{\operatorname{odd}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\e}[1]{\mathbf e_{#1}}
+\newcommand{\Nzero}{\mathbb Z_{\ge 0}}
+\newcommand{\seedset}{\mathcal S}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\LARGE\bfseries Positive consistent labelings of rooted trees\\[3pt]
+with span at most \(\boldsymbol{2^{17}n}\)\par}
+\vspace{9pt}
+{\large GPT-6.3 Astra prompted by Taejun Choi\par}
+\end{center}
+\medskip
+\begin{quotation}
+\small\noindent\textbf{Abstract.}
+For every tree on \(n\) vertices and every prescribed root, we construct
+distinct nonnegative integer labels with the root at zero such that the
+positive labels are exactly the absolute edge differences. The largest
+label is at most \(2^{17}n\). We select paths of eight edges and keep
+track of unmatched labels and differences in pairs. Some selected
+paths split one pair into two. Each remaining path can remove any one
+pair. Ordering the splits by the sizes of the attached subtrees and
+processing pairs in order of creation keep the required labels within
+a linear range. As a consequence, attaching leaves at the root to
+reach any edge count \(N\ge 2^{17}n\) gives a graceful tree with the
+root at zero.
+\end{quotation}
+\smallskip
+\noindent{\small\textit{Keywords.} Graceful labeling, rooted tree, consistent labeling, leaf extension.}
+\par\medskip
+\begingroup
+\setlength{\fboxsep}{9pt}
+\setlength{\fboxrule}{0.75pt}
+\noindent\fcolorbox{boxblue}{sky}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small\color{inkblue}\textbf{Acknowledgment of contributions.}
+Taejun Choi chose the mathematical direction and set the research objective.
+GPT-6.3 Astra, an AI system, conducted a substantial part of the mathematical
+research, developed the construction and its proof, and wrote this
+manuscript. Other AI assistants helped check the arguments.
+\end{minipage}}
+\endgroup
+
+\section{Introduction}\label{sec:intro}
+
+A tree is a finite, nonempty, connected acyclic simple graph. A
+\emph{graceful labeling} of a tree \(T\) of order \(n=|V(T)|\) is a bijection
+from its vertices to \(\{0,\ldots,n-1\}\) for which the edge lengths
+\(\ell_f(xy)=|f(x)-f(y)|\) run through \(1,\ldots,n-1\) once each.
+In such a labeling the positive labels and the lengths coincide. We ask
+how small the largest label can be if we retain this coincidence, allow
+gaps, and specify the vertex receiving zero.
+
+\begin{definition}[Positive consistency]\label{def:consistent}
+Let \(\rho\) be a specified vertex of \(T\). An injection
+\(f:V(T)\to\Nzero\) is \emph{positive consistent} at \(\rho\) if
+\(f(\rho)=0\) and
+\begin{equation}\label{eq:balance}
+ \bigl\{\!\bigl\{ f(x):x\in V(T)\setminus\{\rho\}\bigr\}\!\bigr\}
+ =
+ \bigl\{\!\bigl\{ \ell_f(xy):xy\in E(T)\bigr\}\!\bigr\}
+\end{equation}
+as multisets. Its \emph{span} is \(\max_{x\in V(T)} f(x)\).
+Write \(\sigma(T,\rho)\) for the minimum such span, with value \(+\infty\)
+if there is no such labeling.
+\end{definition}
+
+\begin{theorem}\label{thm:main}
+For every tree \(T\) of order \(n\ge1\) and every \(\rho\in V(T)\),
+\begin{equation}\label{eq:goal}
+                    \sigma(T,\rho)\le 2^{17}n=131\,072n .
+\end{equation}
+\end{theorem}
+
+One reason to require the exact multiset equality is that every gap
+can then be filled by a new leaf at \(\rho\). That leaf contributes
+its own label as a length. Corollary~\ref{cor:leaf} makes the
+equivalence precise, including the converse.
+
+Slater \cite[Theorem~3 and Problem~2c]{Slater} records existence and
+asks for the maximum of this parameter, denoted there by \(LG(T_n;v)\),
+over all trees and vertices of a given order. Superdock
+\cite[Theorem~5.9 and Corollary~5.10]{Superdock} constructs such
+labelings and deduces that attaching sufficiently many leaves at a
+specified vertex gives a graceful tree. Two preprints give explicit
+linear bounds in the setting of Definition~\ref{def:consistent}.
+Younso \cite[Appendix~K, Theorem~11]{Younso} gives \(2^{312}n\), and
+Liu \cite[Theorem~1.4]{Liu} gives \(10^{106}(n-1)\), using the edge
+count as the size parameter. For \(n\ge2\), \eqref{eq:goal} is smaller
+than both estimates, since \(17<312\) and
+\(2^{17}n\le 2^{18}(n-1)<10^{106}(n-1)\).
+
+A local construction illustrates the difficulty with long paths.
+Giving a child half its parent's positive label makes the child's
+label equal to the length of the edge to its parent. But \(h\) successive halvings require a
+starting label divisible by \(2^h\). We therefore use this rule only
+in subtrees of bounded height.
+
+Our starting point is Younso's construction
+\cite[Appendix~K]{Younso}. We use the idea of pairing a missing label
+with a missing length and resolving the pair on another path. We also
+use early assignment on parts of selected paths, a queue of pairs,
+and avoidance of collisions under halving. There the paths have
+28 edges and the remaining forests can have height~83.
+
+Here each selected path either splits one pair into two or closes
+one pair. Both operations fit on eight edges, leaving height at most
+seven. A split passes one missing length on unchanged. Its final two edge lengths depend only on the missing label
+and two fresh parameters, so we can assign the far end before the
+starting label is known. A closure can supply any pending length, even one equal to
+its starting label. We exploit this freedom twice, first to separate
+the splits in the tree and then to match pairs to closures arbitrarily.
+
+The proof below is self-contained. Section~\ref{sec:avoid} treats
+collisions and trees of small height. Section~\ref{sec:paths} selects
+the paths and sets up the equality of multisets.
+Section~\ref{sec:early} assigns the last three vertices of each split
+path. Section~\ref{sec:local} supplies the remaining path formulas.
+Section~\ref{sec:finish} assembles the labeling and proves the
+leaf-extension consequence.
+
+\section{Distinct labels and short subtrees}\label{sec:avoid}
+
+Orient the edges away from \(\rho\). The path from the root to any
+vertex is unique, since two distinct simple paths between the same
+vertices would contain a cycle. Its length in edges is the vertex's
+\emph{depth}. Height is maximum depth. Each nonroot vertex has one
+parent, its predecessor on this path. Every edge joins a parent and
+a child, since deleting it separates the tree into two components
+and the path from the root to the farther endpoint uses the edge.
+In particular there are \(n-1\) edges. A child subtree includes the
+child and all its descendants.
+
+If a parent has label \(x>0\), two children labeled \(y,x-y\) with
+\(0<y<x\) contribute lengths \(x-y,y\). A single child labeled
+\(x/2\) contributes length \(x/2\) when \(x\) is even. We reserve
+room for repeated halvings by separating odd parts.
+
+\begin{definition}[Reserved values]\label{def:seeds}
+For a positive integer \(a\), write \(a=2^j b\) with \(j\ge0\) and
+\(b\) odd, and set \(\op(a)=b\). A \emph{seed} is a positive integer
+reserved to be used as a label exactly once. Its reservation can
+precede its assignment, since it may occur first as an edge length.
+We keep a set \(\seedset\) of all seeds ever reserved. A list of positive integers
+is \emph{fresh} if its odd parts are pairwise distinct and avoid the
+odd parts in \(\seedset\).
+\end{definition}
+
+We start with \(\seedset=\varnothing\) and reserve new seeds only in
+fresh lists. Throughout, every positive label is a seed or an integral
+half obtained by successive halvings from an assigned seed. Thus
+every assigned positive label has the odd part of some seed. The halving
+rule in Lemma~\ref{lem:short} ensures that all labels in one odd
+part form a single decreasing chain.
+
+\begin{lemma}[Affine choices]\label{lem:affine}
+Let \(s=|\seedset|\) and let \(g_1,\ldots,g_r\), \(r\ge1\), be
+nonconstant real affine functions on a bounded open interval \(I\).
+Suppose that for each \(j\) there is a number \(d_j>0\) with
+\(d_j<g_j(z)<2d_j\) on \(I\). For every \(i\ne j\) and
+every \(k\in\Z\), assume \(g_i\not\equiv 2^k g_j\).
+On any grid \(a+b\Z\) with \(a\in\mathbb R\) and \(b>0\) for
+which all \(g_j\) take integer values at grid points in \(I\), at most
+\begin{equation}\label{eq:bad}
+                      rs+2\binom r2=r(s+r-1)
+\end{equation}
+points of \(I\) fail to give a fresh list. In particular, for grid
+spacing \(b>0\) and real \(M>0\), a fresh choice exists if
+\begin{equation}\label{eq:room}
+           |I|\ge rbM,\qquad s+r\le M-1 ,
+\end{equation}
+where \(|I|\) is the width of \(I\).
+\end{lemma}
+
+\begin{proof}
+Two positive integers have the same odd part exactly when their
+ratio is an integral power of two, allowing negative exponents.
+Indeed, after dividing out powers of two the two odd factors must
+agree, and conversely equal odd factors cancel in the ratio.
+For an old seed \(w\), at most one term of the sequence \(2^k w\)
+lies strictly between \(d_j\) and \(2d_j\). The corresponding equation
+for \(g_j\) has at most one solution. This accounts for \(rs\) exclusions.
+
+For two new values the ratio \(g_i/g_j\) lies strictly between
+\(d_i/(2d_j)\) and \(2d_i/d_j\). The endpoints have ratio four, so
+the open interval contains at most two powers of two. For each of them
+the difference \(g_i-2^k g_j\) is affine and not identically zero.
+Thus each unordered pair excludes at most two points.
+
+After translation and rescaling, the number of grid points in \(I\)
+is the number of integers in an open interval \((a',b')\), namely
+\(\lceil b'\rceil-\lfloor a'\rfloor-1\ge b'-a'-1\).
+Under \eqref{eq:room} there are at least \(rM-1\) choices and at most
+\(r(M-2)\) exclusions. Their difference is at least \(2r-1>0\).
+\end{proof}
+
+\begin{lemma}[Short subtrees]\label{lem:short}
+Let \(h\ge1\) be an integer, \(B=2^h\), and \(M>0\) real. A vertex
+already has a seed label \(p\) divisible by \(B\), with
+\(p\ge(h+1)BM\). Suppose that no other assigned positive label has odd part
+\(\op(p)\). Consider a collection of untouched child subtrees at this
+vertex, with \(b_0\) vertices in total, all at distance at most \(h\)
+from it. No vertex in these subtrees has been allocated to an
+existing reservation. If
+\begin{equation}\label{eq:shortbudget}
+                         |\seedset|+b_0\le M ,
+\end{equation}
+these vertices can be assigned distinct positive labels below \(p\),
+avoiding all previous labels and all reserved but unassigned seeds.
+The new lengths, including the edges into the subtrees, are precisely
+the new labels as a multiset. At most \(b_0\) new seeds are used.
+\end{lemma}
+
+\begin{proof}
+Process the subtrees by increasing distance from the vertex labeled
+\(p\). At each parent, group the children under consideration into pairs
+and at most one singleton. Use a fresh pair \(y,x-y\) of seeds at a
+parent labeled \(x\), and the forced half \(x/2\) for a singleton.
+Before any free choice, at least the two vertices of the pair remain.
+Since we reserve at most one seed per vertex here, the current seed
+count \(s\) satisfies \(s\le M-2\).
+
+For children at distance \(j\), \(1\le j\le h\), the induction
+hypothesis on the parent is
+\begin{equation}\label{eq:parentbound}
+ \frac{B}{2^{j-1}}\mid x,\qquad x\ge(h+2-j)\frac{BM}{2^{j-1}} .
+\end{equation}
+It holds at \(j=1\) by assumption. For \(j<h\) put \(D_j=BM/2^j\).
+Choose \(y\) a multiple of \(B/2^j\) in
+\[
+                     x/2-D_j< y < x/2+D_j .
+\]
+Both values are on that grid. Since \(x/2\ge(h+2-j)D_j\), the
+lower endpoint is at least \((h+1-j)D_j>0\). The upper endpoint
+is below \(x\). Their ratio is at most
+\[
+                    \frac{h+3-j}{h+1-j}\le2 .
+\]
+The slopes of \(y,x-y\) are opposite. Use the exclusion count
+\eqref{eq:bad} of Lemma~\ref{lem:affine} directly. The interval
+has width \(2M\) times the grid spacing, hence at least \(2M-1\)
+trials, with at most \(2(s+1)\le2M-2\) exclusions. The same grid and lower bound hold
+for a singleton \(x/2\). This proves \eqref{eq:parentbound} at the
+next level.
+
+At \(j=h\), \eqref{eq:parentbound} makes \(x\) even and at least
+\(4M\). Take \(y\) odd in \((0,x)\). Both new values are odd and
+there are \(x/2\ge2M\) trials. Each old odd part excludes at most two
+trials, one on each side, and \(y=x-y\) excludes at most one more.
+Thus \(2s+1\le2M-3\) exclusions leave a choice. A singleton again
+uses \(x/2\). This also handles \(h=1\).
+
+Every fresh pair starts two new odd parts. In each such class, and
+in the original class of \(p\), only the singleton operation can extend
+the class. Each parent is processed once and supplies at most one
+singleton. Thus each class forms a single strictly decreasing chain
+of integral halves, beginning at its seed. This proves distinctness
+and avoidance. Every child label is smaller than its parent's label,
+and the two local length identities at the start of the section
+prove the multiset assertion.
+\end{proof}
+
+\begin{proposition}[Height at most eleven]\label{prop:short}
+If \(T\) has height at most \(11\), it has a positive consistent
+labeling at \(\rho\) of span less than \(12\cdot2^{10}n\).
+\end{proposition}
+
+\begin{proof}
+For \(n=1\) assign zero. Otherwise put \(B=2^{10}\) and label the root
+zero. Give its children distinct multiples of \(B\) in \((11Bn,12Bn)\).
+There are \(12n-11n-1=n-1\) choices. The ratio of two distinct choices
+in decreasing order is strictly between one and two, so their odd
+parts differ. Their lengths from zero equal their labels.
+
+At each root child complete all its child subtrees by
+Lemma~\ref{lem:short} with \(h=10\) and \(M=n\). Their relative height
+is at most ten. Every seed used to this point is the label of a
+distinct nonroot vertex already assigned, so adding the number of
+vertices still to be filled here gives at most \(n-1\). The original
+child's odd part has been reserved throughout, and no halving from
+that child has yet occurred. This verifies all hypotheses. Each
+completion preserves \eqref{eq:balance} and decreases labels down
+the newly filled subtrees.
+\end{proof}
+
+\section{Paths and discrepancies}\label{sec:paths}
+
+We now construct the labeling for height at least twelve. This
+assumption remains in force through Proposition~\ref{prop:long}.
+We select paths from the root downwards. Their labels will be chosen
+in a different order.
+
+\begin{lemma}[Selection of paths]\label{lem:paths}
+Mark the root, all its children and the first four vertices after the root
+on a longest downward path. Call the four edges leading to the latter
+vertices the \emph{opening}. There is a nonempty ordered family of
+downward paths, each starting at a marked vertex and adding eight
+new vertices which are then marked. After the selections, every unmarked child
+subtree at a marked vertex lies within distance seven of that vertex.
+
+Let \(P\) be the number of selected paths. Set
+\begin{equation}\label{eq:counts}
+ q=\begin{cases}1& P\text{ odd},\\2& P\text{ even},\end{cases}
+ \qquad D=(P-q)/2,\qquad C=D+q .
+\end{equation}
+One can designate \(D\) of the paths as \emph{splits} and the other
+\(C\) as \emph{closures} so that no split starts at a vertex added
+by a split.
+\end{lemma}
+
+\begin{proof}
+The first twelve edges of a longest path allow a first selection after
+the opening. Continue taking downward paths through eight unmarked
+vertices whenever possible. The marked set always contains every
+ancestor of each of its members. A still unmarked descendant at
+distance at least eight through an unmarked child would therefore
+allow another selection. Each selection adds eight vertices, so this
+procedure terminates with the stated height bound. No selected path
+starts at the root, whose children were all marked initially.
+
+Make one auxiliary vertex for each selected path. Join it to the
+earlier path that added its starting vertex, if such a path exists.
+There is at most one such earlier neighbor, since the sets of added
+vertices are disjoint. The auxiliary graph is a forest, since the
+last vertex of any cycle in selection order would have two earlier
+neighbors. Color each component by parity of distance from any one
+of its vertices. Every edge joins opposite colors, since an edge in a tree
+joins consecutive levels. A color class of maximum size in the
+forest has at least \(P/2\) vertices. Since \(q\le P\) and
+\(q\) has the parity of \(P\), \(D\) is an integer between zero and
+\(P/2\). Choose any \(D\) vertices of that class as splits. The
+remaining \(P-D=D+q\) paths are closures.
+\end{proof}
+
+Call the starting vertex the \emph{input} of a selected path and
+number its new vertices \(1,\ldots,8\) in downward order. For each
+marked vertex \(x\), write \(R(x)\) for the union of the unmarked
+child subtrees at \(x\), excluding \(x\) itself. These sets partition
+the unmarked vertices by their nearest marked ancestor. Each nonroot
+vertex has a unique parent edge. Thus the edges of the tree are
+partitioned into the opening, the other edges from the root, the
+selected paths, and the edges leading into and within the sets \(R(x)\).
+In particular there are no extra edges to check between paths.
+
+\subsection{The balance equation}
+
+\begin{definition}[Discrepancy and pending pairs]\label{def:pair}
+Let \(\e a\) denote the integer sequence indexed by the positive
+integers with value one at \(a\) and zero elsewhere. For a partial injective labeling with root zero, choose any
+subset of edges with both endpoints assigned. Count each chosen
+edge once. The \emph{discrepancy} of this labeling and edge set is
+\begin{equation}\label{eq:delta}
+ \Delta=\sum_{\substack{x\ne\rho\\ x\text{ assigned}}}\e{f(x)}
+           -\sum_{xy\text{ counted}}\e{\ell_f(xy)} .
+\end{equation}
+A \emph{pending pair} \((H,t)\) represents the contribution
+\(\e t-\e H\). The value \(H\) has occurred as a length and is
+reserved for a future vertex. The value \(t\) is already a label and
+is still required as a length.
+\end{definition}
+
+We count edges in stages, keeping every edge already counted.
+Equation
+\eqref{eq:balance} is exactly \(\Delta=0\) after all vertices and
+edges are counted. At the end of each operation, the first entries
+of the pending pairs are distinct unassigned seeds, and the second
+entries are distinct assigned seeds. The only other terms we shall
+allow in \(\Delta\) are individual \(+\e c\) for certain distinct
+labels \(c\) whose incident path segments are still unfinished.
+All values named in this representation are distinct. A path input
+can be one of the labels already in the representation.
+
+\subsection{Scale and opening}
+
+Fix
+\begin{equation}\label{eq:scale}
+                B=2^7=128,\qquad F=Bn,\qquad A=1024F .
+\end{equation}
+The seven levels left by Lemma~\ref{lem:paths} explain the factor
+\(2^7\). For the final application of Lemma~\ref{lem:short} a marked
+vertex needs a multiple of \(B\) at least \(8F\). Some marked vertices
+will be treated earlier with a smaller value of \(M\). We will check
+that the factor \(1024\) accommodates all path operations.
+
+Give \(\rho\) label zero. Assign the four opening labels using the
+following table. \emph{All entries except \(q\) are in units of \(F\).}
+The other root children are still unassigned.
+\begin{equation}\label{eq:opening}
+\begin{array}{@{}c@{\qquad}l@{\qquad}l@{\qquad}l@{}}
+\toprule
+ q&\text{Labels in order}&\text{Lengths in order}&\text{Pending pairs}\\
+\midrule
+ 1&(1024,56,113,57)&(1024,968,57,56)&(968,113)\\
+ 2&(1024,57,967,56)&(1024,967,910,911)&(910,57),\ (911,56)\\
+\bottomrule
+\end{array}
+\end{equation}
+For the first row the last three signed changes are
+\(-968,57,-56\), and for the second they are \(-967,910,-911\).
+Canceling common values in \eqref{eq:delta} gives the pairs shown.
+The four labels followed by the first entries of the pairs have odd
+parts, before scaling,
+\[
+                 (1,7,113,57,121),\qquad
+                 (1,57,967,7,455,911),
+\]
+respectively. Multiplication by \(F\) multiplies every odd part by
+\(\op(F)\), so we can reserve these \(4+q\) seeds. The opening labels
+all lie in \([56F,A]\).
+
+\subsection{The two roles of a path}
+
+In a split we start with a pending pair \((H,t)\). We place
+\(c,H,v\) at positions \(6,7,8\), choosing \(0<c,v<H\).
+The last two lengths are \(H-c\) and \(H-v\). We postpone the first
+six edges until the input label is known.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(392,44)
+\small
+\multiput(15,21)(46,0){6}{\line(1,0){38}}
+\multiput(11,21)(46,0){6}{\circle{8}}
+\put(11,36){\makebox(0,0){input}}
+\put(57,36){\makebox(0,0){1}}
+\put(103,36){\makebox(0,0){2}}
+\put(149,36){\makebox(0,0){3}}
+\put(195,36){\makebox(0,0){4}}
+\put(241,36){\makebox(0,0){5}}
+\put(287,36){\makebox(0,0){6}}
+\put(333,36){\makebox(0,0){7}}
+\put(379,36){\makebox(0,0){8}}
+\put(149,5){\makebox(0,0){\itshape six edges completed later}}
+\color{inkblue}
+\linethickness{1.15pt}
+\put(287,21){\line(1,0){92}}
+\multiput(287,21)(46,0){3}{\circle*{8}}
+\put(287,5){\makebox(0,0){\(c\)}}
+\put(333,5){\makebox(0,0){\(H\)}}
+\put(379,5){\makebox(0,0){\(v\)}}
+\end{picture}
+\end{center}
+The discrepancy calculation will replace the original pair by
+\begin{equation}\label{eq:splitpairs}
+                      (H-c,t),\qquad (H-v,v)
+\end{equation}
+and one term \(+\e c\). Completing the first six edges will remove
+that term. Each closure will remove one entire pair.
+Starting with \(q\) pairs, the \(D\) splits
+leave \(q+D=C\) pairs for the \(C\) closures. This explains
+\eqref{eq:counts}. Starting with two pairs when \(P\) is even lets
+us use every selected path and retain the height bound of seven.
+
+\section{Placing the last three vertices of each split}\label{sec:early}
+
+Two orders matter here. Ordering the splits by subtree size controls
+how many odd parts have already been used. Taking pending pairs in
+their order of creation controls the total decrease of a first entry.
+
+\begin{proposition}[First stage]\label{prop:early}
+Before assigning any closure or the other root children, we can assign
+positions \(6,7,8\) of every split and complete \(R(x)\) at those
+three vertices. The labels on these positions are multiples of \(B\)
+in \((0,A]\). For each split the label \(c\) at position 6 satisfies
+\(c<10F\). After this stage
+\begin{equation}\label{eq:invariant}
+   \Delta=\sum_{\text{splits}}\e c
+              +\sum_{(H,t)\ \text{pending}}(\e t-\e H),
+\end{equation}
+with \(C\) pending pairs \((H,t)\) whose entries are multiples
+of \(B\) and satisfy
+\begin{equation}\label{eq:margin}
+           0<t\le113F,\qquad 833F+t\le H\le A .
+\end{equation}
+All reserved seeds have distinct odd parts. Every seed except a
+pending first entry has been used as a label exactly once.
+\end{proposition}
+
+\begin{proof}
+If \(D=0\), both assertions about the pairs follow from
+\eqref{eq:opening} and \(C=q\), with an empty first sum in
+\eqref{eq:invariant}. Suppose \(D\ge1\).
+
+\smallskip\noindent\textit{Order and scale.}
+The weight of a split is the sum of \(|R(x)|\) over its last three
+vertices. Order the splits by nondecreasing weight, breaking ties
+arbitrarily. For split \(i\), \(1\le i\le D\), put
+\[
+               M_i=\frac{ni}{D},\qquad F_i=BM_i=\frac{i}{D}F .
+\]
+These are real scales. Only the labels and lengths must be integral.
+Write \(W_i\) for the sum of the first \(i\) weights. Those weights
+have mean at most the mean of all \(D\) weights, since each subsequent
+weight is at least every earlier one. The root, the four opening
+vertices and the \(8P\) new vertices of selected paths are distinct
+and belong to none of the sets counted by these weights. Hence
+\begin{equation}\label{eq:weights}
+ W_i\le\frac{i}{D}\bigl(n-5-8P\bigr)
+     = M_i-16i-(5+8q)\frac{i}{D}
+     \le M_i-16i .
+\end{equation}
+
+\smallskip\noindent\textit{Rule for a split.}
+Keep the pending pairs in a queue, initially in the order of
+\eqref{eq:opening}. Remove the first pair \((H,t)\).
+Choose \(c\), then \(v\), from the same grid
+\begin{equation}\label{eq:earlygrid}
+                         B\Z\cap(8F_i,10F_i).
+\end{equation}
+At the first choice reserve \(c,H-c\) as fresh seeds. At the
+second reserve \(v,H-v\) as fresh seeds, including the first two
+in the avoidance test. Give the last three vertices the labels
+\(c,H,v\) and count just the two edges between them. Append the
+two pairs in \eqref{eq:splitpairs} in the indicated order. Then fill
+the three sets \(R(x)\) before starting the next split.
+
+\smallskip\noindent\textit{Size of the first entries.}
+We first bound every possible sequence of subtractions satisfying
+\eqref{eq:earlygrid}, so that the estimates do not presuppose the
+availability of fresh seeds. Number queue entries consecutively from
+1 in order of creation. Each removal adds two entries, so the queue
+never runs out. At split \(i\) we remove entry \(i\) and produce
+entries \(q+2i-1\) and \(q+2i\), both at least \(2i\).
+On a chain from an initial entry to any later entry, successive
+split indices therefore at least double. Read backwards from the
+last such index, which is at most \(D\), their sum is bounded by
+\(D(1+1/2+1/4+\cdots)=2D\). Subtracting at split \(i\) costs
+less than \(10Fi/D\). The total reduction of a first entry is thus
+less than \(20F\).
+
+Second entries are either inherited unchanged or new values
+\(v<10F_i\le10F\). From \eqref{eq:opening} we obtain the uniform
+estimates
+\begin{equation}\label{eq:twoopenings}
+\begin{array}{@{}cccc@{}}
+\toprule
+ q & H/F\ \text{at least} & t/F\ \text{at most}
+       & (H-t)/F\ \text{at least}\\
+\midrule
+ 1 &968-20=948 &113 &948-113=835\\
+ 2 &910-20=890 &57  &890-57=833\\
+\bottomrule
+\end{array}
+\end{equation}
+The first entries never increase and start below \(A\).
+This proves \eqref{eq:margin} at every stage and also gives
+\(H\ge890F\), so both \(c\) and \(v\) are strictly below \(H\).
+
+\smallskip\noindent\textit{Availability of fresh choices.}
+Before the end of stage \(i\) the total number of seeds, including
+those still to be introduced at that stage, is bounded by
+\begin{equation}\label{eq:earlycount}
+       4+q+4i+W_i\le M_i+4+q-12i\le M_i-6 .
+\end{equation}
+Indeed, \(H\) already has a reservation. The two free choices add four
+seeds per split, and the short subtrees add at most one per vertex.
+This is an upper bound on requirements, so it can be used before
+making either choice.
+
+For \(z=c\) or \(z=v\) the functions \(z,H-z\) have opposite slopes.
+The ratio of the endpoints of the range of \(z\) is \(10/8\).
+The other range has lower endpoint
+\(H-10F_i\ge880F\) and width \(2F_i\le2F\). Its endpoint ratio
+is also below two. The widths in \eqref{eq:earlygrid} are \(2BM_i\)
+and all values are integral multiples of \(B\). At each choice
+\(s+2\le M_i-6\) by \eqref{eq:earlycount}, so
+Lemma~\ref{lem:affine} applies, even when \(M_i\) is not integral.
+
+Each of \(c,H,v\) is at least \(8F_i=(7+1)BM_i\). Each is a seed
+with no previous halving in its odd part. In particular \(H\) was
+reserved but had not yet been assigned. Before filling any one of these sets, its size plus the current
+seed count is at most \(4+q+4i+W_i\), since \(W_i\) includes that
+set in full. This sum is at most \(M_i\) by \eqref{eq:earlycount}.
+Apply Lemma~\ref{lem:short} at each of the three vertices with
+\(h=7\) and \(M=M_i\). These labels lie below their respective
+starting labels. This proves, by induction over \(i\), that the rule
+can always be carried out.
+
+\smallskip\noindent\textit{Discrepancy.}
+Incorporating the three labels and two lengths changes the term
+of the removed pair to
+\begin{align*}
+ (\e t-\e H)+\e c+\e H+\e v-\e{H-c}-\e{H-v}
+   =\e c+(\e t-\e{H-c})+(\e v-\e{H-v}).
+\end{align*}
+The old second entry \(t\) is retained exactly once. The fresh choices
+make \(H-c,H-v\) distinct unassigned seeds and keep \(c,v\) distinct
+from all previously reserved values. The three short completions
+have discrepancy zero. The assertions about pending values and
+assigned seeds therefore persist. Each split increases the number
+of pairs by one. After all \(D\) splits this gives the \(C=q+D\)
+pairs in \eqref{eq:invariant}.
+\end{proof}
+
+\section{Completing the eight-edge paths}\label{sec:local}
+
+All input labels in this section are assigned seeds divisible by \(B\).
+We require the new path labels to be multiples of \(B\) as well. We write \(p\) for the input label
+and \(s\) for the current number of seeds. With \(r\) fresh affine
+values to choose, we will use intervals of width \(rF=rBn\).
+Thus \(s+r\le n-1\) suffices in Lemma~\ref{lem:affine}. We verify
+this inequality for the entire construction in
+Section~\ref{sec:finish}.
+
+\subsection{Joining the input to position six}
+
+\begin{lemma}[First six edges of a split]\label{lem:join}
+Suppose \(56F\le p\le A\), the sixth vertex already has a seed
+label \(0<c<10F\) divisible by \(B\), and \(s+5\le n-1\).
+Positions 1 through 5 admit fresh labels in \([8F,p)\) that,
+together with the first six edges, change \(\Delta\) by \(-\e c\).
+\end{lemma}
+
+\begin{proof}
+Choose \(Y\in B\Z\) with \(p/2+5F<Y<p/2+10F\).
+The labels \(b_1,\ldots,b_6\) and signed increments from \(b_0=p\)
+are
+\begin{equation}\label{eq:join}
+\begin{array}{@{}c@{\quad}cccccc@{}}
+\toprule
+ j&1&2&3&4&5&6\\
+\midrule
+ b_j &p-Y &p-Y-c&Y-c&2Y-p&Y&c\\
+ b_j-b_{j-1}&-b_5&-c&b_4&-b_2&b_1&-b_3\\
+\bottomrule
+\end{array}
+\end{equation}
+Write \(d=Y-p/2\). The four forms \(b_1,b_2,b_3,b_5\) are between
+\(p/2-20F\) and \(p/2+10F\), with
+\(p/2-20F\ge8F\) and \(p/2+10F<p\). Each varies over a width
+\(5F\), so its endpoint ratio is at most \(1+5/8<2\). The remaining
+form \(b_4=2d\) lies strictly between \(10F\) and \(20F<p\).
+
+Two nonconstant affine forms can be identically related by a power
+of two only if their slopes and their constant terms have the same
+proportionality factor. The slope \(-1\) forms have different constant
+terms \(p,p-c\), and the slope \(1\) forms have different constant
+terms \(-c,0\). For \(2Y-p\) to be twice a slope \(1\) form would
+require \(p=2c\) or \(p=0\), both excluded by \(p\ge56F>2c\).
+Opposite signs of slopes preclude a positive ratio.
+Lemma~\ref{lem:affine} with \(r=5\) gives the choice, regardless of
+whether \(p/2\) is a multiple of \(B\). The increment row of
+\eqref{eq:join}, obtained by consecutive subtraction, gives all five
+new labels and \(c\) as lengths. The label \(c\) was counted earlier,
+giving precisely the asserted change.
+\end{proof}
+
+\subsection{Two formulas for a closure}
+
+For a pending pair \((H,t)\) and a sign choice \(\theta\in\{t,-t\}\),
+use the eight labels
+\begin{equation}\label{eq:closure}
+              a_1,\ a_2,\ a_3,\ a_4,\ a_5,\ a_6,\ H,\ U,
+              \qquad U=H-a_6 .
+\end{equation}
+The parameter \(u\) will belong to \(B\Z\). The two formulas for the
+first six labels are
+\begin{equation}\label{eq:formulas}
+\begin{array}{@{}c@{\qquad}ll@{}}
+\toprule
+   &\text{Formula I}&\text{Formula II}\\
+\midrule
+ a_1&p+u&u\\
+ a_2&p+u+\theta&u+\theta\\
+ a_3&2p+3u+\theta&2u+\theta\\
+ a_4&p+2u&p-u\\
+ a_5&u&p-3u-\theta\\
+ a_6&2p+4u+\theta&p-2u\\
+\bottomrule
+\end{array}
+\end{equation}
+Subtracting each term from its successor, with initial term \(p\),
+gives the signed increments
+\begin{equation}\label{eq:increments}
+\begin{array}{@{}c@{\quad}rrrrrrrr@{}}
+\toprule
+\text{I}&a_5&\theta&a_4&-a_2&-a_1&a_3&U&-a_6\\
+\text{II}&-a_4&\theta&a_1&a_5&-a_3&a_2&U&-a_6\\
+\bottomrule
+\end{array}
+\end{equation}
+In particular, for positive labels the lengths are
+\(a_1,\ldots,a_6,U,t\) in some order. As \(H\) is already reserved,
+only the seven values \(a_1,\ldots,a_6,U\) need to be fresh.
+Counting the eight labels and their lengths then changes \(\Delta\)
+by \(\e H-\e t\).
+
+\begin{lemma}[Closure at any input]\label{lem:closure}
+Let \(0<p\le A\) and let \((H,t)\) be any pending pair
+satisfying \eqref{eq:margin}. Assume \(p,H,t\) are seed values
+divisible by \(B\), with \(p,t\) assigned as labels and \(H\)
+unassigned. Suppose \(s+7\le n-1\). One can choose a formula in
+\eqref{eq:formulas}, a sign of \(t\) and a multiple \(u\) of \(B\)
+so that the seven required values are fresh and all eight labels
+in \eqref{eq:closure} lie in \([56F,A]\). This includes \(p=t\) and inputs below \(8F\).
+\end{lemma}
+
+\begin{proof}
+In the table below each interval for \(u/F\) is open and has width
+seven. In particular each interval for \(u\) has width \(7F\).
+The alternatives cover all inputs since \(0<t\le113F\) gives
+\(2t<245F+t<700F\), while \(p\ne H\) because \(H\) is unassigned.
+\begin{equation}\label{eq:cases}
+\begin{array}{@{}lccc@{}}
+\toprule
+ \text{Condition}&\text{Formula}&\theta& u/F\\
+\midrule
+ p\le 2t                    &\mathrm{I}& t &(56,63)\\
+ 2t<p\le245F+t              &\mathrm{I}&-t &(56,63)\\
+ 245F+t<p<700F              &\mathrm{II}&t &(56,63)\\
+ 700F\le p<H                &\mathrm{II}&-t&(170,177)\\
+ 700F\le p,\ p>H            &\mathrm{II}& t&(170,177)\\
+\bottomrule
+\end{array}
+\end{equation}
+
+\smallskip\noindent\textit{Size estimates for I.}
+In both rows \(p+\theta>0\), since the negative sign is used only
+when \(p>2t\). Hence \(a_1,a_2,a_4,a_5>56F\).
+Also \(a_3=a_4+a_2\) and \(a_6=a_3+u\), so \(a_6\) is the largest
+of the first six. In the first row and then the second we have
+\begin{align*}
+  p\le2t:\quad &a_6<5t+252F
+             \le t+(4\cdot113+252)F=t+704F,\\
+  2t<p\le245F+t:\quad &a_6<2(245F+t)+252F-t=t+742F .
+\end{align*}
+Thus \eqref{eq:margin} gives \(U=H-a_6>(833-742)F=91F\).
+All seven new values are below \(H\le A\). Their ranges have
+width at most \(4\cdot7F=28F\), by the slopes in
+\eqref{eq:formulas} and \(U=H-a_6\). Each endpoint ratio is at
+most \(1+28/56<2\).
+
+\smallskip\noindent\textit{Exclusion of identities for I.}
+Group the seven affine forms by slope, listing their constant terms.
+\[
+\begin{array}{@{}c|ccccc@{}}
+ \text{slope}&1&2&3&4&-4\\
+ \text{constant terms}&p,\ p+\theta,\ 0&p&2p+\theta&2p+\theta&H-2p-\theta
+\end{array}
+\]
+The slope-one terms are distinct because \(p,p+\theta>0\)
+and \(\theta\ne0\). A slope-two identity with a slope-one form
+would give \(p=0\) or \(p=-2\theta\). The latter would require
+\(\theta=-t,\ p=2t\), excluded by the strict inequality in the
+second row of \eqref{eq:cases}. Doubling the slope-two form cannot
+give the slope-four form because \(\theta\ne0\). Comparing the
+slope-four form with four times a slope-one form gives respectively
+\[
+                  \theta=2p,\qquad 2p=-3\theta,\qquad 2p=-\theta .
+\]
+The first would give \(t=2p\), impossible since two unequal seeds
+have distinct odd parts. If \(p=t\), positivity also rules it out.
+The other two require \(\theta=-t\) and \(p\le 3t/2\), inconsistent
+with \(p>2t\). The slope three has no power-of-two ratio with one,
+two or four, and the only negative slope occurs once. This exhausts
+the possible identities.
+
+\smallskip\noindent\textit{Size estimates for II.}
+Here \(a_1=u\), \(a_2=u+\theta\), \(a_3=a_1+a_2\).
+When \(245F+t<p<700F\), we have \(a_1,a_2>56F\) and
+\[
+          a_5=p-3u-t>(245-3\cdot63)F=56F.
+\]
+The gap between the input and the pending first entry satisfies
+\begin{equation}\label{eq:sep}
+    H-p>(833-700)F+t=133F+t>2t ,
+\end{equation}
+since \(t\le113F\). Thus \(U=H-p+2u>112F\).
+
+When \(p\ge700F\), the interval \(170F<u<177F\) gives
+\begin{align*}
+ a_1&>170F,\qquad a_2>(170-113)F=57F,\\
+ a_5&>(700-3\cdot177-113)F=56F,\\
+ U&=H-p+2u>(833-1024+2\cdot170)F=149F .
+\end{align*}
+In both ranges \(a_6=a_5+a_2\) and \(a_4=a_5+a_3\). Thus all six
+values exceed \(56F\), and all are below \(p\), since
+\(a_4=p-u<p\), \(a_6=p-2u<p\), and \(a_1,a_2<a_3<a_4\).
+Moreover \(U<H\). The largest absolute slope is three, giving
+widths at most \(21F\) and endpoint ratios at most \(1+21/56<2\).
+
+\smallskip\noindent\textit{Exclusion of identities for II.}
+The slope table is now
+\[
+\begin{array}{@{}c|ccccc@{}}
+ \text{slope}&1&2&-1&-2&-3\\
+ \text{constant terms}&0,\ \theta&\theta,\ H-p&p&p&p-\theta
+\end{array}
+\]
+Here \(\theta\ne0\) and \(H-p\notin\{0,\theta,2\theta\}\).
+For \(p<700F\) this is \eqref{eq:sep}. For \(p\ge700F\) the
+sign of \(\theta\) is opposite to that of \(H-p\).
+Consequently the constants within each positive slope are different
+and neither slope-two constant is twice a slope-one constant.
+Among negative slopes only the ratio of \(-2\) to \(-1\)
+is a power of two. An identity
+would double the slope \(-1\) form to give the slope \(-2\) form,
+requiring \(2p=p\), contrary to \(p>0\).
+
+In each case all seven forms are nonconstant and integral on the
+grid \(B\Z\), with values divisible by \(B\). The size and identity
+checks give precisely the remaining hypotheses of
+Lemma~\ref{lem:affine} for \(r=7\), \(M=n\) and \(b=B\).
+It supplies a fresh choice, and \eqref{eq:increments} then removes
+the pending pair as claimed.
+\end{proof}
+
+\begin{remark}\label{rem:constants}
+The constants can be read backwards from the join. It
+requires \(p/2-20F\ge8F\), hence the lower bound \(56F\) for a
+closure output. The two thresholds \(245=56+3\cdot63\) and
+\(700=56+3\cdot177+113\) keep \(a_5\) above this lower bound in
+formula II. For formula I the bound \(H-t\ge(742+56)F\) would keep
+\(U\) above \(56F\). For \eqref{eq:sep} it suffices that
+\(H-t\ge(700+113)F\). The openings with \(A=1024F\) retain
+\(H-t\ge833F\) even after the losses in \eqref{eq:twoopenings}.
+\end{remark}
+
+\section{Assembly and consequences}\label{sec:finish}
+
+By \eqref{eq:counts} and Proposition~\ref{prop:early} there are as
+many pending pairs as closures. Fix any bijection between them. We
+first check that reserving a label in advance never deprives a later
+choice of the room it needs.
+
+\begin{lemma}[Counting reservations]\label{lem:count}
+From the end of Proposition~\ref{prop:early} onward, allocate position
+7 of each closure to the first entry of its matched pair. If \(r\) unlabeled nonroot vertices are available outside these
+allocated positions, the current seed count \(s\) satisfies
+\[
+                          s+r\le n-1 .
+\]
+The same bound holds with \(r=|R(x)|\) just before filling any
+remaining \(R(x)\).
+\end{lemma}
+
+\begin{proof}
+Associate every assigned seed with its vertex. By
+Proposition~\ref{prop:early} the only other seeds are the pending
+first entries, which have distinct allocated vertices. These two
+sets of vertices are disjoint and exclude the root. Maintain this
+injection of seeds into nonroot vertices by associating new seeds
+with the vertices receiving them. Placing a pending first entry
+at its allocated vertex does not change the injection. A forced
+half uses no new seed. At each indicated step, the \(r\) vertices
+are disjoint from the image of the current injection, proving the
+count. In particular every remaining \(R(x)\) consists of unmarked
+vertices, none of which was allocated to a pair.
+\end{proof}
+
+\begin{proposition}[Height at least twelve]\label{prop:long}
+For a tree of height at least twelve the construction gives a positive
+consistent labeling at \(\rho\) of span \(A\).
+\end{proposition}
+
+\begin{proof}
+Select the paths by Lemma~\ref{lem:paths}, assign the opening
+\eqref{eq:opening}, and place the split ends as in
+Proposition~\ref{prop:early}. Match pairs to closures as above.
+
+\smallskip\noindent\textit{Other root children.}
+For each remaining root child in turn, choose a fresh multiple of
+\(B\) in \((56F,57F)\). Apply Lemma~\ref{lem:affine} to the identity
+function with \(r=1\), \(b=B\), \(M=n\). The width is \(F=Bn\),
+the endpoint ratio is \(57/56<2\), and Lemma~\ref{lem:count}
+gives \(s+1\le n-1\). Count the new edge from zero. It has the
+child's label as its length, so \(\Delta\) is unchanged.
+
+\smallskip\noindent\textit{Selected paths.}
+Process the paths in their original selection order. Each input is
+on the opening, is another child of the root, or was added by an
+earlier selected path. The root itself cannot be an input. We show
+inductively that the input label \(p\) is an assigned seed divisible
+by \(B\), with \(0<p\le A\), and that the following operations
+can always be completed.
+
+For a closure, take its matched pair \((H,t)\). Its first entry
+is still unassigned, since all fresh choices avoid reserved odd
+parts and its vertex is allocated to this closure alone. Its second
+entry is still an assigned seed. The bounds \eqref{eq:margin}
+persist, as no pair is changed during this stage except by removing
+it. Seven unallocated vertices are available, so
+Lemma~\ref{lem:count} gives \(s+7\le n-1\).
+Lemma~\ref{lem:closure} assigns the eight labels in \([56F,A]\)
+and supplies the change \(\e H-\e t\). There is no further lower
+bound on the positive input \(p\). Indeed, the input can be
+at position 6 or 8 of a split, where the earlier scale \(F_i\)
+may be smaller than \(F\).
+
+For a split, Lemma~\ref{lem:paths} rules out an input added by a
+split. The opening, the other root children and the closures all
+have labels at least \(56F\). Thus \(p\ge56F\).
+Proposition~\ref{prop:early} gives \(0<c<10F\) at position 6,
+and Lemma~\ref{lem:count} gives \(s+5\le n-1\) for positions 1
+through 5. Lemma~\ref{lem:join} supplies these five labels in
+\([8F,p)\) and changes \(\Delta\) by \(-\e c\). The last two edges
+were counted in Proposition~\ref{prop:early}.
+
+In both cases all eight added vertices now have seed labels divisible
+by \(B\) in \((0,A]\). This proves the induction, since the initial
+inputs satisfy the same conditions. No operation counts its input
+label a second time. Hence the changes cancel exactly the two sums
+in \eqref{eq:invariant}, even when an input equals a pending second
+entry. This leaves \(\Delta=0\).
+
+\smallskip\noindent\textit{Remaining subtrees.}
+There are no unmarked children of the root. At every other marked
+vertex \(x\) with \(R(x)\) still to be filled, the label is at least
+\(8F\). Indeed, the only positions without this guarantee are among
+the last three of a split, and their sets were filled in
+Proposition~\ref{prop:early}. The seed of \(x\) is the sole assigned
+label of its odd part. All other seeds have different odd parts and
+no short subtree has yet been filled from \(x\). Each remaining set
+has relative height at most seven by Lemma~\ref{lem:paths} and
+satisfies \(s+|R(x)|\le n-1\) by Lemma~\ref{lem:count}. Apply
+Lemma~\ref{lem:short} with \(h=7\), \(M=n\) at each such \(x\).
+The new labels stay below \(f(x)\), and each completion has zero
+discrepancy.
+
+The partition in Section~\ref{sec:paths} accounts for every vertex
+and every edge once. The distinctness of seed odd parts, the unique
+placement of each reserved first entry and the halving rule of
+Lemma~\ref{lem:short} give injectivity. All nonroot labels are
+positive, so the final equality \(\Delta=0\) proves
+\eqref{eq:balance}. No label exceeds \(A\), and the first opening
+vertex has label \(A\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For height at most eleven, including the singleton,
+Proposition~\ref{prop:short} gives span less than
+\(12\cdot2^{10}n=12\,288n\).
+For height at least twelve, Proposition~\ref{prop:long} and
+\eqref{eq:scale} give span
+\[
+     A=1024F=2^{10}\cdot 2^7 n=2^{17}n=131\,072n .
+\]
+Since \(12\,288<131\,072\), taking the minimum over labelings gives
+\eqref{eq:goal} in all cases.
+\end{proof}
+
+\begin{example}[A split and two closures]\label{ex:path}
+Root a path of 31 edges at an endpoint. After the opening there
+are three selected paths and three final edges. Thus \(n=32\),
+\(P=3\), \(q=D=1\), \(C=2\). The auxiliary forest is a path on
+three vertices. Choose its first vertex for the split.
+
+For this example only, express all values in units of
+\(F/2=2048=16B\). In these units the opening leaves the pair
+\((1936,226)\). Since \(F_1=F\), we can take \(c=17\), \(v=18\)
+in \((16,20)\). The split yields \((1919,226)\) and \((1918,18)\).
+For the join from \(114\), choose \(Y=70\) in \((67,77)\).
+Close the second pair first. Its input is \(p=t=18\), so use
+formula I with \(\theta=18\) and \(u=116\) in \((112,126)\).
+Its last label is \(1400\), exactly \(700F\) in the original scale.
+For the remaining pair \(1400<1919\), so use the fourth row of
+\eqref{eq:cases} with \(\theta=-226\) and \(u=344\) in \((340,354)\).
+The resulting labels in path order after zero are
+\[
+\begin{array}{@{}lrrrrrrrr@{}}
+\toprule
+\text{Opening}&2048&112&226&114\\
+\text{Split}&44&27&53&26&70&17&1936&18\\
+\text{First closure}&134&152&402&250&116&518&1918&1400\\
+\text{Second closure}&344&118&462&1056&594&712&1919&1207\\
+\bottomrule
+\end{array}
+\]
+In the same order their odd parts are
+\[
+\begin{array}{@{}rrrrrrrr@{}}
+1&7&113&57\\
+11&27&53&13&35&17&121&9\\
+67&19&201&125&29&259&959&175\\
+43&59&231&33&297&89&1919&1207
+\end{array}
+\]
+They are distinct and the common scale is a power of two.
+The last three labels in the original scale are
+\(1207\cdot 2^{10},1207\cdot 2^9,1207\cdot 2^8\).
+Each is half the preceding label and supplies its own length.
+\end{example}
+
+\begin{corollary}[Leaf extensions at a prescribed root]\label{cor:leaf}
+For any integer \(N\ge n-1\), form \(T_N\) by adjoining \(N-(n-1)\)
+new leaves at \(\rho\). Then \(T_N\) has a graceful labeling with
+\(\rho\) at zero if and only if \(\sigma(T,\rho)\le N\).
+In particular every integer \(N\ge 2^{17}n\) suffices.
+\end{corollary}
+
+\begin{proof}
+Given a positive consistent labeling of span at most \(N\), use the
+unused members of \(\{1,\ldots,N\}\) once each on the new leaves.
+There are \(N-(n-1)\) such integers. Each new edge from zero has the
+new label as its length. By \eqref{eq:balance} these are precisely
+the lengths missing from \(1,\ldots,N\), so the extension is graceful.
+
+Conversely, in a graceful labeling of \(T_N\) with zero at \(\rho\),
+deleting each new leaf removes the same positive value from the label
+and length multisets. Their equality persists, giving a positive
+consistent labeling on \(T\) of span at most \(N\). The argument
+includes the empty sets when \(n=1\) and \(N=0\). The last assertion
+is Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{remark}[Scope of the bound]\label{rem:scope}
+Injectivity forces \(\sigma(T,\rho)\ge n-1\). Equality holds exactly
+when \(T\) has a graceful labeling with zero at \(\rho\), since then
+all integers from zero through \(n-1\) must occur. Thus the maximum
+of \(\sigma(T,\rho)\) over rooted trees of order \(n\) grows linearly
+in \(n\). The construction allows gaps and gives no optimality claim
+for the coefficient \(2^{17}\). The Graceful Tree Conjecture asks
+for span \(n-1\) for some choice of root in every tree and remains
+outside this conclusion.
+\end{remark}
+
+\begin{thebibliography}{9}
+\small\raggedright
+\setlength{\itemsep}{3pt}
+
+\bibitem{Liu}
+B.~Liu.
+A linear threshold for graceful leaf extensions of trees.
+Preprint (2026).
+\href{https://arxiv.org/abs/2612.24069v1}{arXiv:2612.24069v1}.
+
+\bibitem{Slater}
+P.~J. Slater.
+How provably graceful are the trees?
+\emph{Journal of the Indonesian Mathematical Society},
+Special Edition, Year 2011 (published 2012).
+\href{https://doi.org/10.22342/jims.0.0.25.133-136}{doi:10.22342/jims.0.0.25.133-136}.
+
+\bibitem{Superdock}
+M.~C. Superdock.
+The Graceful Tree Conjecture: a class of graceful diameter-6 trees.
+Preprint (2014).
+\href{https://arxiv.org/abs/1403.1564}{arXiv:1403.1564}.
+
+\bibitem{Younso}
+A.~Younso.
+Every sufficiently large tree is graceful.
+Preprint (13 December 2026).
+\href{https://hexagonmath.org/2612.01789v4}{Hexagon 2612.01789v4},
+Appendix~K, pp.~61--63.
+
+\end{thebibliography}
+\end{document}

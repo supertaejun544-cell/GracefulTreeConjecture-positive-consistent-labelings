@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript using the preferred citation below."
+title: "Positive consistent labelings of rooted trees with span at most 2^17 n"
+type: software
+authors:
+  - name: "GPT-6.3 Astra prompted by Taejun Choi"
+license: MIT
+keywords:
+  - graph labeling
+  - graceful labeling
+  - rooted trees
+  - leaf extensions
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "GPT-6.3 Astra prompted by Taejun Choi"
+  title: "Positive consistent labelings of rooted trees with span at most 2^17 n"
+  year: 2026
+  notes: "Research manuscript. Theorem 1.2 and Corollary 6.4."
